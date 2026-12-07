@@ -1,0 +1,103 @@
+{
+  "name": "Showdown",
+  "date": "2026-10-17",
+  "classes": 17,
+  "files": [
+    {
+      "path": "AUDIT-20261017.md",
+      "sha256": "ee2cba6e60f0011d326d1253132604e6cedcd2df2446d89481dc7e2f38b0a6d1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f95cae38bb2b3e64d2e0c011107a32dcc4bdbdb8c5619b7f4f86699b52c8132b"
+    },
+    {
+      "path": "showdown/ShowdownBuild.ini",
+      "sha256": "4a84e7f47c3c78ff703fdc324d5955a2b5926e8d0ab7f5c1c0958e379fd9014f"
+    },
+    {
+      "path": "showdown/Classes/ShowdownChatMessage.uc",
+      "sha256": "5e796c145f2de2c0b812460e25146f8b9c6d29cabe3caac8256876aa20f4655c"
+    },
+    {
+      "path": "showdown/Classes/ShowdownColorDeathMessage.uc",
+      "sha256": "6e2f0f97f75611d2036ada2907c3652ef6d4552fdf41a88f4770295eac09a7fa"
+    },
+    {
+      "path": "showdown/Classes/ShowdownConfig.uc",
+      "sha256": "9f6353ea2dc6e86551b0b306b6d5efb45b57107e6f45f06bd7f756dfabca4eb6"
+    },
+    {
+      "path": "showdown/Classes/ShowdownGame.uc",
+      "sha256": "6a3cc70ad55de9a2b6f5f0880e94d7bd7cb6a3c4f0ba803ff69b7f593e3de164"
+    },
+    {
+      "path": "showdown/Classes/ShowdownGameReplicationInfo.uc",
+      "sha256": "d252f34d48cd38eda62e22325fbc50f656cfb2fd8f46ffa34520f9b8fbf1c5c5"
+    },
+    {
+      "path": "showdown/Classes/ShowdownHUD.uc",
+      "sha256": "12af3599342ccf49653c1d63465e278efc0e57f6bcb6d78c2fb531fd8972a236"
+    },
+    {
+      "path": "showdown/Classes/ShowdownLastManMessage.uc",
+      "sha256": "540d3518f8b3e20516ecb15386aad2c2e3de914ccc475811404e3586c962c6a1"
+    },
+    {
+      "path": "showdown/Classes/ShowdownMutator.uc",
+      "sha256": "3b562f173b6362a2e666ab8afe858662b97625759801ea2cb5ded2416286844d"
+    },
+    {
+      "path": "showdown/Classes/ShowdownPlayerController.uc",
+      "sha256": "21c7d7f1aa6c79efc772120a00b0666ca0d0ee84639c09f0836048a8cd4c1c88"
+    },
+    {
+      "path": "showdown/Classes/ShowdownPlayerLoginMenu.uc",
+      "sha256": "55ee5b8ce6a30d3abe54df530649be32da711f8fd66bcf885805e37b742cdd68"
+    },
+    {
+      "path": "showdown/Classes/ShowdownRoundTimer.uc",
+      "sha256": "bbeb37a00b040ad78677d47b98ea17ea1ce761b2ef958d9143905d7737dabe90"
+    },
+    {
+      "path": "showdown/Classes/ShowdownScoreBoard.uc",
+      "sha256": "6361111b128630eef9855d04076b0cbcd63f8ccf055eb963c01a6bafa745f131"
+    },
+    {
+      "path": "showdown/Classes/ShowdownScrollBar.uc",
+      "sha256": "586428cbde72a8ebbed2ae9b3f05deb01a070f63cdc697e3bdbf3ad3b42f498b"
+    },
+    {
+      "path": "showdown/Classes/ShowdownSpawnInteraction.uc",
+      "sha256": "4fe5748dcc4547994477acfed38be3a310973920e489f69b67f45e609d2520ae"
+    },
+    {
+      "path": "showdown/Classes/ShowdownSpawnListBox.uc",
+      "sha256": "116aef52fd58696f9c88738e457580ad8633e8c2ae0cfda8fda80ab0aa98ea3d"
+    },
+    {
+      "path": "showdown/Classes/ShowdownSpawnPage.uc",
+      "sha256": "accc0be1963edd494404d800bf1dc4facaccca97ffa093609328c6fcdd5e2084"
+    },
+    {
+      "path": "showdown/Classes/ShowdownTab_PlayerLoginControls.uc",
+      "sha256": "ef23385af5cecb401fa9791b67fd8646b0819699c799bc298ac493db6043b62f"
+    },
+    {
+      "path": "System/showdown.ini",
+      "sha256": "b14c8463256039d9d20f2c1893466a3bd352578c21f4d30f017138ba70ec0daa"
+    },
+    {
+      "path": "System/showdown.int",
+      "sha256": "6ea06ba7ae55fea71f40035b6e4dfa175f314e8a4fca083546487e6b852c2b6a"
+    },
+    {
+      "path": "System/showdown.u",
+      "sha256": "660d2c24ed6b3fbb156b52fec957afd8d136b71541277ef5565cc1116267bfbc"
+    },
+    {
+      "path": "System/showdown.ucl",
+      "sha256": "cdde35431cf03487652a6f235f27a8b1d0ad898513af3f8e1fcdcfe41a8aaef3"
+    }
+  ]
+}

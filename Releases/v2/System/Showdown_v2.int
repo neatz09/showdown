@@ -1,0 +1,10 @@
+[Public]
+Object=(Class=Class,MetaClass=Engine.GameInfo,Name=Showdown_v2.ShowdownGame,Description="DM|Showdown v2|XInterface.Tab_IATeamDeathMatch|XInterface.MapListTeamDeathMatch|false")
+Object=(Class=Class,MetaClass=Engine.Mutator,Name=Showdown_v2.ShowdownMutator,Description="Showdown round-based team battle mutator.")
+
+[ShowdownGame]
+GameName="Showdown v2"
+Description="A round-based team battle with one-time pickups and player-selected starting locations."
+
+[ShowdownLastManMessage]
+LastManString="LAST MAN STANDING!"

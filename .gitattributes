@@ -1,0 +1,3 @@
+# Store every file byte-for-byte: release manifests pin SHA256 hashes,
+# so line-ending conversion would break verification.
+* -text

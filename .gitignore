@@ -1,0 +1,16 @@
+# Full UT2004 runtime copies used for builds and in-game testing (hundreds of MB each)
+Version1_20261017/
+PackageVersioning_20261017/
+Review_20261017/
+Reliability_20261017/
+
+# Local backups and archives
+Backup_*/
+Classes.7z
+
+# Engine/build byproducts
+*.log
+*.u
+*.ucl
+!Releases/**/*.u
+!Releases/**/*.ucl
