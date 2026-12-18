@@ -1,5 +1,11 @@
 # Showdown releases
 
+## Unreleased
+
+- Draw a pointer on the spawn draft map; the engine showed none, so it was hard to tell which pin a click would take.
+- Remove unused code: the old spawn list box and scroll bar classes, the click-catcher button and unused screen-position helpers.
+- Add `Tests/run-tie-test.ps1` and the `Tests/ShowdownTieProbe` package: an in-game regression test (57 checks) for tie/draw resolution, disconnects and map picks. `-Manual` starts a two-client play session.
+
 ## Version 3 - 2026-12-07
 
 - Fix rounds stalling after a tie: deaths in one frame are judged together, a full wipe is always a draw, and a decided round (including the last enemy leaving) can no longer sit until the time limit.

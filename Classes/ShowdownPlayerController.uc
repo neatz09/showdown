@@ -70,39 +70,6 @@ function bool SelectSpawnFromMenu(int SpawnIndex)
     return true;
 }
 
-function bool SelectSpawnAtScreenPosition(float MouseX, float MouseY)
-{
-    local ShowdownGameReplicationInfo GRI;
-    local ShowdownHUD HUD;
-    local float Left;
-    local float Top;
-    local float Width;
-    local float Height;
-    local int BestIndex;
-
-    GRI = ShowdownGameReplicationInfo(Level.GRI);
-    if ((GRI == None) || !GRI.bSpawnDraftActive
-        || (GRI.ActivePicker != PlayerReplicationInfo))
-        return false;
-
-    HUD = ShowdownHUD(myHUD);
-    if (HUD == None)
-        return false;
-
-    HUD.GetShowdownMapBounds(Left, Top, Width, Height);
-    if ((Width <= 0.0) || (Height <= 0.0)
-        || (MouseX < Left) || (MouseX > Left + Width)
-        || (MouseY < Top) || (MouseY > Top + Height))
-        return false;
-
-    // Same pin hit-test the draft screen draws with.
-    BestIndex = HUD.FindSpawnAt(GRI, MouseX, MouseY);
-    if (BestIndex < 0)
-        return false;
-
-    return SelectSpawnFromMenu(BestIndex);
-}
-
 simulated function UpdateShowdownMenu()
 {
     local ShowdownGameReplicationInfo GRI;

@@ -3,9 +3,8 @@ class ShowdownSpawnPage extends GUIPage;
 // The draft is picked on the map: click a spawn pin. The HUD draws the whole
 // screen; this page only routes the mouse and tracks the pick sent to the server.
 
-// Map clicks are normally taken by ShowdownSpawnInteraction (the GUIController
-// keeps mouse buttons natively); the button below is a fallback catcher.
-var automated GUIButton b_MapClick;
+// Map clicks arrive through ShowdownSpawnInteraction: the GUIController keeps
+// mouse buttons natively, so neither this page nor its controls ever see them.
 var PlayerReplicationInfo LastPicker;
 var int PendingSpawnIndex;
 var bool bPickPending;
@@ -86,54 +85,14 @@ function bool SubmitHoveredPick()
     return SubmitPickAt(Controller.MouseX, Controller.MouseY);
 }
 
-// The press is handled as well as the click: OnClick only fires when the
-// release lands on the control that took the press, and a press is enough.
-function HandleMapPress(GUIComponent Sender, bool bRepeat)
-{
-    if (!bRepeat)
-        SubmitHoveredPick();
-}
-
-function bool HandleMapClick(GUIComponent Sender)
-{
-    SubmitHoveredPick();
-    return true;
-}
-
-function bool HandleKeyEvent(out byte Key, out byte State, float Delta)
-{
-    // Fallback in case a mouse press does reach the page.
-    if (Key != 1 || State != 1)
-        return false;
-    return SubmitHoveredPick();
-}
-
 defaultproperties
 {
-    Begin Object Class=GUIButton Name=MapClickCatcher
-        WinLeft=0.0
-        WinTop=0.0
-        WinWidth=1.0
-        WinHeight=1.0
-        Caption=""
-        StyleName="NoBackground"
-        bTabStop=False
-        bBoundToParent=True
-        bScaleToParent=True
-        OnClick=HandleMapClick
-        OnMousePressed=HandleMapPress
-    End Object
-    b_MapClick=MapClickCatcher
-
     bRenderWorld=True
     bPauseIfPossible=False
     bCaptureInput=True
     bRequire640x480=False
     bAllowedAsLast=True
     OnDraw=DrawSelector
-    OnKeyEvent=HandleKeyEvent
-    OnClick=HandleMapClick
-    OnMousePressed=HandleMapPress
     Background=None
     OpenSound=None
     CloseSound=None

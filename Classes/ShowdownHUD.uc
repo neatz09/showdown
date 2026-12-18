@@ -93,14 +93,6 @@ simulated event PostRender(Canvas C)
         DrawSuddenDeath(C, GRI);
 }
 
-simulated function GetShowdownMapBounds(out float OutLeft, out float OutTop, out float OutWidth, out float OutHeight)
-{
-    OutLeft = MapLeft;
-    OutTop = MapTop;
-    OutWidth = MapWidth;
-    OutHeight = MapHeight;
-}
-
 simulated function bool GetShowdownMapPosition(ShowdownGameReplicationInfo GRI, vector WorldLocation, out float OutX, out float OutY)
 {
     local float RangeX, RangeY, Scale, InnerW, InnerH;
@@ -923,12 +915,30 @@ simulated function DrawSpawnMap(Canvas C, ShowdownGameReplicationInfo GRI)
     }
 
     DrawDraftFooter(C, GRI);
+    DrawDraftCursor(C);
 
     C.DrawColor = OldColor;
     C.Style = OldStyle;
     C.Font = OldFont;
     C.FontScaleX = OldScaleX;
     C.FontScaleY = OldScaleY;
+}
+
+// The GUI controller does not show its pointer over the draft, so draw one at
+// the position the pin hit-test uses: what is under the arrow is what is picked.
+simulated function DrawDraftCursor(Canvas C)
+{
+    local Material Cursor;
+    local float Size;
+
+    Cursor = Material'InterfaceContent.Menu.MouseCursor';
+    if (Cursor == None)
+        return;
+    Size = FMax(1, Cursor.MaterialUSize()) * FClamp(C.SizeY / 720.0, 1.0, 2.0);
+    C.Style = ERenderStyle.STY_Alpha;
+    C.DrawColor = C.MakeColor(255, 255, 255, 255);
+    C.SetPos(DraftMouseX, DraftMouseY);
+    C.DrawTile(Cursor, Size, Size, 0, 0, Cursor.MaterialUSize(), Cursor.MaterialVSize());
 }
 
 simulated function DrawSuddenDeath(Canvas C, ShowdownGameReplicationInfo GRI)
