@@ -1,6 +1,6 @@
 class ShowdownGame extends xTeamGame;
 
-const ReleaseVersion = "3";
+const ReleaseVersion = "4";
 
 const SHOWDOWN_DRAFTING = 1;
 const SHOWDOWN_IN_PROGRESS = 2;
@@ -1813,7 +1813,7 @@ defaultproperties
     bDisableRedeemer=true
     SuddenDeathHealthDamage=5
     SuddenDeathArmorDamage=5
-    GameName="Showdown v3"
+    GameName="Showdown v4"
     Acronym="SD"
     Description="A round-based team battle with one-time pickups and player-selected starting locations."
     DeathMessageClass=class'ShowdownColorDeathMessage'

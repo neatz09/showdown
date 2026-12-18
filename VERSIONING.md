@@ -1,8 +1,8 @@
 # Showdown package versioning
 
-Current release: **3**, compiled as `Showdown_v3.u`. Game class: `Showdown_v3.ShowdownGame`.
+Current release: **4**, compiled as `Showdown_v4.u`. Game class: `Showdown_v4.ShowdownGame`.
 
-The settings file remains `showdown.ini`, with active section `[Showdown_v3.ShowdownConfig]`. The installer migrates `[showdown.ShowdownConfig]` or earlier versioned sections. Stable `config(Showdown)` declarations retain the established filename.
+The settings file remains `showdown.ini`, with active section `[Showdown_v4.ShowdownConfig]`. The installer migrates `[showdown.ShowdownConfig]` or earlier versioned sections. Stable `config(Showdown)` declarations retain the established filename.
 
 Underlying gameplay verification is documented in `RELIABILITY-20261017.md` (164 passing online checks). Package/settings checks are documented separately in `PACKAGE-VALIDATION.md`.
 
@@ -13,7 +13,7 @@ Every release uses its own compiled namespace, localization/cache records and co
 Extract the ZIP and stop the game/server before running its installer:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Showdown-v3.ps1 -SystemPath '<UT2004>\System'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Showdown-v4.ps1 -SystemPath '<UT2004>\System'
 ```
 
 Settings filenames remain stable. The installer migrates old or earlier-version class sections into the new namespace, preserving customized values. Existing current-version settings take priority, missing values come from the latest older section and then release defaults. Old sections, unknown keys and input bindings are retained. Changed INIs receive unique backup files. Reinstalling does not reset settings. Do not copy release defaults over an existing customized INI.

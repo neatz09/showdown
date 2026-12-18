@@ -1,9 +1,9 @@
 [Public]
-Object=(Class=Class,MetaClass=Engine.GameInfo,Name=showdown.ShowdownGame,Description="DM|Showdown v3|XInterface.Tab_IATeamDeathMatch|XInterface.MapListTeamDeathMatch|false")
+Object=(Class=Class,MetaClass=Engine.GameInfo,Name=showdown.ShowdownGame,Description="DM|Showdown v4|XInterface.Tab_IATeamDeathMatch|XInterface.MapListTeamDeathMatch|false")
 Object=(Class=Class,MetaClass=Engine.Mutator,Name=showdown.ShowdownMutator,Description="Showdown round-based team battle mutator.")
 
 [ShowdownGame]
-GameName="Showdown v3"
+GameName="Showdown v4"
 Description="A round-based team battle with one-time pickups and player-selected starting locations."
 
 [ShowdownLastManMessage]

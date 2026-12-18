@@ -17,12 +17,15 @@
 #
 # Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File Tests\run-tie-test.ps1
 #         add -Manual to start a two-client play session with no scripted picks.
+#         add -ReleaseDir Releases\v4 to test a packaged release's Showdown_vN.u
+#         instead of building Classes (only the probe is compiled, against it).
 param(
     [string]$Project = (Split-Path -Parent $PSScriptRoot),
     [string]$Work = (Join-Path $env:TEMP ('ShowdownTieTest-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [int]$Port = 18217,
     [int]$TimeoutSeconds = 420,
-    [switch]$Manual
+    [switch]$Manual,
+    [string]$ReleaseDir
 )
 $ErrorActionPreference = 'Stop'
 
@@ -35,14 +38,23 @@ foreach ($p in @("$buildRuntime\System\UCC.exe", "$buildRuntime\make.ini", "$tes
 if (Test-Path $Work) { throw "Work folder already exists: $Work" }
 
 # --- Build showdown + probe in an isolated copy of the build runtime --------------
+# $core is the game package under test: showdown (built from Classes) or a release's Showdown_vN.
+$core = 'showdown'
 $build = Join-Path $Work 'build'
 New-Item -ItemType Directory -Force "$build\showdown\Classes", "$build\ShowdownTieProbe\Classes" | Out-Null
 Copy-Item "$buildRuntime\System" "$build\System" -Recurse
-Get-ChildItem "$build\System" -Include 'showdown.u', 'showdown.ucl', 'ShowdownVersionProbe.*', 'ShowdownTieProbe.*', '*.log' -Recurse | Remove-Item -Force
-Copy-Item "$Project\Classes\*.uc" "$build\showdown\Classes"
+Get-ChildItem "$build\System" -Include 'showdown.u', 'showdown.ucl', 'Showdown_v*', 'ShowdownVersionProbe.*', 'ShowdownTieProbe.*', '*.log' -Recurse | Remove-Item -Force
+if ($ReleaseDir) {
+    $released = Get-ChildItem (Join-Path $ReleaseDir 'System') -Filter 'Showdown_v*.u' | Select-Object -First 1
+    if (!$released) { throw "No Showdown_vN.u in $ReleaseDir\System" }
+    $core = $released.BaseName
+    Copy-Item (Join-Path $ReleaseDir "System\$core.*") "$build\System"
+} else {
+    Copy-Item "$Project\Classes\*.uc" "$build\showdown\Classes"
+}
 Copy-Item "$Project\Tests\ShowdownTieProbe\Classes\*.uc" "$build\ShowdownTieProbe\Classes"
 $ini = (Get-Content "$buildRuntime\make.ini" -Raw) -replace '(?m)^EditPackages=ShowdownVersionProbe\r?\n', ''
-$ini = $ini -replace '(?m)^EditPackages=showdown\r?$', "EditPackages=showdown`r`nEditPackages=ShowdownTieProbe"
+$ini = $ini -replace '(?m)^EditPackages=showdown\r?$', "EditPackages=$core`r`nEditPackages=ShowdownTieProbe"
 Set-Content "$build\make.ini" $ini -Encoding ASCII
 Push-Location "$build\System"
 try {
@@ -51,7 +63,7 @@ try {
 $out | Set-Content "$Work\build-output.txt"
 if ($out -notmatch 'Success - 0 error\(s\)') { throw "UCC build failed; see $Work\build-output.txt" }
 if ($out -notmatch ', 0 warning\(s\)') { Write-Warning 'UCC reported warnings; see build-output.txt' }
-Write-Host 'Built showdown.u and ShowdownTieProbe.u'
+Write-Host "Built ShowdownTieProbe.u against $core.u"
 
 # --- Fresh server and client runtimes -----------------------------------------------
 $test = Join-Path $Work 'test'
@@ -63,9 +75,9 @@ foreach ($c in 'RedClient', 'BlueClient') {
     (Get-Content $cfg) -replace '^WindowedViewportX=.*', 'WindowedViewportX=1280' -replace '^WindowedViewportY=.*', 'WindowedViewportY=720' | Set-Content $cfg
 }
 foreach ($d in "$test\System", "$test\RedClient\System", "$test\BlueClient\System") {
-    Get-ChildItem $d -Include 'showdown.u', 'showdown.ucl', 'ShowdownProbe.*', '*.log' -Recurse | Remove-Item -Force
-    Copy-Item "$build\System\showdown.u", "$build\System\ShowdownTieProbe.u" $d
-    if (Test-Path "$build\System\showdown.ucl") { Copy-Item "$build\System\showdown.ucl" $d }
+    Get-ChildItem $d -Include 'showdown.u', 'showdown.ucl', 'Showdown_v*', 'ShowdownProbe.*', '*.log' -Recurse | Remove-Item -Force
+    Copy-Item "$build\System\$core.u", "$build\System\ShowdownTieProbe.u" $d
+    foreach ($ext in 'ucl', 'int') { if (Test-Path "$build\System\$core.$ext") { Copy-Item "$build\System\$core.$ext" $d } }
 }
 (Get-Content "$test\System\showdown.ini") -replace '^RoundTimeLimit=.*', 'RoundTimeLimit=60' | Set-Content "$test\System\showdown.ini"
 

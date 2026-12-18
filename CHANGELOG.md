@@ -1,6 +1,6 @@
 # Showdown releases
 
-## Unreleased
+## Version 4 - 2026-12-18
 
 - Draw a pointer on the spawn draft map; the engine showed none, so it was hard to tell which pin a click would take.
 - Add a RANDOM button to the draft map (bottom-right, shown on your turn) that picks a random open spawn.
