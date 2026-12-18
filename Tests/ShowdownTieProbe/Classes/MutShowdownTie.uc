@@ -1,6 +1,6 @@
 class MutShowdownTie extends Mutator;
 
-var ShowdownPlayerController Players[2];
+var PlayerController Players[2];
 var ShowdownTieClient Clients[2];
 var int Completed[2];
 var int Stage, Reports, Failures;
@@ -81,12 +81,12 @@ function Timer()
     if (Stage == 0)
     {
         for (C = Level.ControllerList; C != None; C = C.NextController)
-            if (ShowdownPlayerController(C) != None && C.PlayerReplicationInfo != None && C.PlayerReplicationInfo.Team != None)
+            if (PlayerController(C) != None && C.PlayerReplicationInfo != None && C.PlayerReplicationInfo.Team != None)
             {
                 Side = C.PlayerReplicationInfo.Team.TeamIndex;
                 if (Side < 2 && Players[Side] == None)
                 {
-                    Players[Side] = ShowdownPlayerController(C);
+                    Players[Side] = PlayerController(C);
                     Clients[Side] = Spawn(class'ShowdownTieClient', C);
                     Clients[Side].Probe = Self;
                 }
@@ -182,7 +182,8 @@ function Timer()
     if (Stage == 14 && Waited(1.5))
     {
         Check(G.RoundState == 4 && int(G.Teams[1].Score) == ScoreBlue + 1 && int(G.Teams[0].Score) == ScoreRed,
-            "single kill gives blue the round");
+            "single kill gives blue the round (state=" $ G.RoundState @ "blue " $ ScoreBlue $ "->" $ int(G.Teams[1].Score)
+            @ "red " $ ScoreRed $ "->" $ int(G.Teams[0].Score) $ ")");
         Check(GRI(G).SummaryRound == 3 && GRI(G).SummaryWinnerTeam == 1 && GRI(G).SummaryKillCount == 1
             && GRI(G).SummaryKiller[0] == Players[1].PlayerReplicationInfo.PlayerName
             && GRI(G).SummaryVictim[0] == Players[0].PlayerReplicationInfo.PlayerName

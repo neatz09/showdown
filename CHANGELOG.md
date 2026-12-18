@@ -1,5 +1,14 @@
 # Showdown releases
 
+## Unreleased
+
+- Work alongside mods that install their own player controller and HUD, such as WSUT (UTComp), with no bridge package and no compile-time dependency on them:
+  - Draft picks, the auto-assign notice and opening the draft screen move from `ShowdownPlayerController` to `ShowdownPlayerLink`, a small actor every human player gets on login.
+  - Everything Showdown draws (draft screen, round summary, sudden-death line, auto-assign notice) moves from `ShowdownHUD` to `ShowdownOverlay`, a HUD overlay that draws on top of whichever HUD is running.
+  - When WSUT's mutator is running, Showdown hands it the stock team HUD so WSUT installs its own (damage numbers, chat) with Showdown's screens on top. Detected by name.
+  - Under WSUT, its own scoreboard replaces Showdown's.
+- `run-tie-test.ps1`: `-ReleaseDir` tests a packaged release; `-ExtraPackages` and `-ExtraMutators` run the test alongside another mod (turning off a mod's warmup, which would reset scores). The test now has 61 checks and passes both without and with WSUT V30. The server's console output is saved to `server-console.txt`, since its log file can lose the last lines on a crash.
+
 ## Version 4 - 2026-12-18
 
 - Draw a pointer on the spawn draft map; the engine showed none, so it was hard to tell which pin a click would take.

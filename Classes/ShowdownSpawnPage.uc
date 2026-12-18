@@ -1,7 +1,8 @@
 class ShowdownSpawnPage extends GUIPage;
 
-// The draft is picked on the map: click a spawn pin. The HUD draws the whole
-// screen; this page only routes the mouse and tracks the pick sent to the server.
+// The draft is picked on the map: click a spawn pin. ShowdownOverlay draws the
+// whole screen; this page only routes the mouse and tracks the pick sent to the
+// server through the player's ShowdownPlayerLink.
 
 // Map clicks arrive through ShowdownSpawnInteraction: the GUIController keeps
 // mouse buttons natively, so neither this page nor its controls ever see them.
@@ -10,18 +11,30 @@ var int PendingSpawnIndex;
 var bool bPickPending;
 var float PickSentTime;
 
+function ShowdownOverlay Overlay()
+{
+    return class'ShowdownOverlay'.static.FindFor(PlayerOwner());
+}
+
+function ShowdownPlayerLink Link()
+{
+    return class'ShowdownPlayerLink'.static.FindFor(PlayerOwner());
+}
+
 function bool DrawSelector(Canvas C)
 {
-    local ShowdownHUD HUD;
+    local ShowdownOverlay HUD;
     local ShowdownGameReplicationInfo GRI;
-    local ShowdownPlayerController PC;
+    local PlayerController PC;
+    local ShowdownPlayerLink L;
 
-    PC = ShowdownPlayerController(PlayerOwner());
+    PC = PlayerOwner();
     if (PC == None)
         return false;
-    HUD = ShowdownHUD(PC.myHUD);
+    HUD = Overlay();
+    L = Link();
     GRI = ShowdownGameReplicationInfo(PC.Level.GRI);
-    if (HUD == None || GRI == None)
+    if (HUD == None || L == None || GRI == None)
         return false;
 
     if (LastPicker != GRI.ActivePicker)
@@ -39,33 +52,33 @@ function bool DrawSelector(Canvas C)
     HUD.DraftNotice = "";
     if (bPickPending)
         HUD.DraftNotice = "SPAWN " $ string(PendingSpawnIndex + 1) $ " LOCKED IN - WAITING FOR SERVER";
-    else if (PC.HasRecentAutoSpawn())
-        HUD.DraftNotice = HUD.AutoSpawnText(GRI, PC.AutoSpawnIndex);
+    else if (L.HasRecentAutoSpawn())
+        HUD.DraftNotice = HUD.AutoSpawnText(GRI, L.AutoSpawnIndex);
     HUD.DrawSpawnMap(C, GRI);
     return false;
 }
 
 function bool SubmitPick(int Index)
 {
-    local ShowdownPlayerController PC;
+    local ShowdownPlayerLink L;
 
-    PC = ShowdownPlayerController(PlayerOwner());
-    if (PC == None || bPickPending || !PC.SelectSpawnFromMenu(Index))
+    L = Link();
+    if (L == None || bPickPending || !L.SelectSpawnFromMenu(Index))
         return false;
     PendingSpawnIndex = Index;
     bPickPending = true;
-    PickSentTime = PC.Level.TimeSeconds;
+    PickSentTime = L.Level.TimeSeconds;
     return true;
 }
 
 // Pick whatever pin is under the given screen position.
 function bool SubmitPickAt(float X, float Y)
 {
-    local ShowdownHUD HUD;
+    local ShowdownOverlay HUD;
     local ShowdownGameReplicationInfo GRI;
     local int Index;
 
-    HUD = ShowdownHUD(PlayerOwner().myHUD);
+    HUD = Overlay();
     GRI = ShowdownGameReplicationInfo(PlayerOwner().Level.GRI);
     if (HUD == None || GRI == None)
         return false;
@@ -79,10 +92,10 @@ function bool SubmitPickAt(float X, float Y)
 // cursor if the HUD has not drawn a hover this frame.
 function bool SubmitRandomPick()
 {
-    local ShowdownHUD HUD;
+    local ShowdownOverlay HUD;
     local int Index;
 
-    HUD = ShowdownHUD(PlayerOwner().myHUD);
+    HUD = Overlay();
     if (HUD == None)
         return false;
     Index = HUD.PickRandomSpawn(ShowdownGameReplicationInfo(PlayerOwner().Level.GRI));
@@ -93,9 +106,9 @@ function bool SubmitRandomPick()
 
 function bool SubmitHoveredPick()
 {
-    local ShowdownHUD HUD;
+    local ShowdownOverlay HUD;
 
-    HUD = ShowdownHUD(PlayerOwner().myHUD);
+    HUD = Overlay();
     if (HUD != None && HUD.bRandomButtonShown && HUD.IsOverRandomButton(Controller.MouseX, Controller.MouseY))
         return SubmitRandomPick();
     if (HUD != None && HUD.HoveredSpawnIndex >= 0)

@@ -5,6 +5,7 @@ var int Command, LastCommand;
 var bool bReady;
 var float Changed;
 var int Step;
+var bool bReportedClasses;
 
 replication
 {
@@ -25,7 +26,7 @@ simulated function PostNetBeginPlay()
         SetTimer(0.1, True);
 }
 
-simulated function int FirstOpenPin(ShowdownHUD HUD, ShowdownGameReplicationInfo GRI, PlayerController PC, out float X, out float Y)
+simulated function int FirstOpenPin(ShowdownOverlay HUD, ShowdownGameReplicationInfo GRI, PlayerController PC, out float X, out float Y)
 {
     local int i;
     for (i = 0; i < GRI.SpawnCount; i++)
@@ -51,15 +52,16 @@ simulated function bool HasClickInteraction(PlayerController PC)
 
 simulated function Timer()
 {
-    local ShowdownPlayerController PC;
+    local PlayerController PC;
+    local ShowdownPlayerLink L;
     local ShowdownGameReplicationInfo GRI;
-    local ShowdownHUD HUD;
+    local ShowdownOverlay HUD;
     local ShowdownSpawnPage Page;
     local GUIController GUI;
     local float X, Y;
     local int Pin;
 
-    PC = ShowdownPlayerController(Owner);
+    PC = PlayerController(Owner);
     if (PC == None || PC.myHUD == None || PC.Player == None)
         return;
     GRI = ShowdownGameReplicationInfo(Level.GRI);
@@ -72,7 +74,15 @@ simulated function Timer()
         bReady = True;
         Ready();
     }
-    HUD = ShowdownHUD(PC.myHUD);
+    HUD = class'ShowdownOverlay'.static.FindFor(PC);
+    L = class'ShowdownPlayerLink'.static.FindFor(PC);
+    if (HUD == None || L == None)
+        return;
+    if (!bReportedClasses)
+    {
+        bReportedClasses = True;
+        Report(True, "draft overlay attached (controller=" $ PC.Class $ " hud=" $ PC.myHUD.Class $ ")");
+    }
     GUI = GUIController(PC.Player.GUIController);
     Page = ShowdownSpawnPage(GUI.FindMenuByClass(class'ShowdownSpawnPage'));
 
@@ -81,7 +91,7 @@ simulated function Timer()
     if (Command == 7 && LastCommand != 7 && PC.PlayerReplicationInfo.Team != None
         && PC.PlayerReplicationInfo.Team.TeamIndex == 1)
     {
-        if (PC.AutoSpawnIndex < 0)
+        if (L.AutoSpawnIndex < 0)
             return;
         // Let the notice render for a moment, then capture it.
         if (Step < 5)
@@ -92,9 +102,9 @@ simulated function Timer()
             return;
         }
         Step = 0;
-        Report(GRI.GetSpawnState(PC.AutoSpawnIndex) != 0 && GRI.GetSpawnOwnerTeam(PC.AutoSpawnIndex) == 1,
-            "timed-out pick is auto-assigned and the client is told (spawn " $ (PC.AutoSpawnIndex + 1) $ ")");
-        Report(InStr(HUD.AutoSpawnText(GRI, PC.AutoSpawnIndex), "AUTO-ASSIGNED") >= 0, "auto-assign notice text is built");
+        Report(GRI.GetSpawnState(L.AutoSpawnIndex) != 0 && GRI.GetSpawnOwnerTeam(L.AutoSpawnIndex) == 1,
+            "timed-out pick is auto-assigned and the client is told (spawn " $ (L.AutoSpawnIndex + 1) $ ")");
+        Report(InStr(HUD.AutoSpawnText(GRI, L.AutoSpawnIndex), "AUTO-ASSIGNED") >= 0, "auto-assign notice text is built");
         LastCommand = Command;
         Done(Command);
         return;

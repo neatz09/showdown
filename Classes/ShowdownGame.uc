@@ -116,6 +116,24 @@ function InitGame(string Options, out string Error)
     MaxArmor = Max(0, MaxArmor);
     StartingHealth = Clamp(StartingHealth, 1, MaxHealth);
     StartingArmor = Clamp(StartingArmor, 0, MaxArmor);
+    UseCompatibleHUDForMods();
+}
+
+// Mods such as WSUT only swap in their own HUD when the game uses a stock one.
+// All Showdown drawing is a HUD overlay (ShowdownOverlay), so when such a mod is
+// running, hand it the stock team HUD and let it install its own; Showdown's
+// screens still draw on top. Matched by name: no compile-time dependency.
+function UseCompatibleHUDForMods()
+{
+    local Mutator M;
+
+    for (M = BaseMutator; M != None; M = M.NextMutator)
+        if (M.IsA('MutUTComp'))
+        {
+            HUDType = "xInterface.HudCTeamDeathmatch";
+            log("SHOWDOWN HUD left to" @ M.Class @ "(Showdown draws as an overlay)");
+            return;
+        }
 }
 
 function PostBeginPlay()
@@ -154,10 +172,24 @@ function StartMatch()
     BeginNextDraftTurn();
 }
 
+// Every human player gets a ShowdownPlayerLink, so the draft, picks and HUD
+// overlay work whatever controller and HUD classes the server ends up using.
+event PostLogin(PlayerController NewPlayer)
+{
+    Super.PostLogin(NewPlayer);
+    if (NewPlayer != None && class'ShowdownPlayerLink'.static.FindFor(NewPlayer) == None)
+        Spawn(class'ShowdownPlayerLink', NewPlayer);
+}
+
 function Logout(Controller Exiting)
 {
     local int i;
     local bool bWasPicker;
+    local ShowdownPlayerLink L;
+
+    L = class'ShowdownPlayerLink'.static.FindFor(Exiting);
+    if (L != None)
+        L.Destroy();
 
     bWasPicker = (RoundState == SHOWDOWN_DRAFTING)
         && (DraftPlayerIndex < DraftPlayerCount) && (DraftPlayers[DraftPlayerIndex] == Exiting);
@@ -1135,8 +1167,8 @@ function AutoAssignTimedOutPick(Controller Player)
     SpawnIndex = FindFallbackSpawn(Player);
     ClaimAndSpawn(Player, SpawnIndex);
     if ((SpawnIndex >= 0) && (GetAssignedSpawnIndex(Player) == SpawnIndex)
-        && (ShowdownPlayerController(Player) != None))
-        ShowdownPlayerController(Player).ClientSpawnAutoAssigned(SpawnIndex);
+        && (class'ShowdownPlayerLink'.static.FindFor(Player) != None))
+        class'ShowdownPlayerLink'.static.FindFor(Player).ClientSpawnAutoAssigned(SpawnIndex);
 }
 
 function AssignFallbackSpawn(Controller Player)

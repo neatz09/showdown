@@ -19,13 +19,18 @@
 #         add -Manual to start a two-client play session with no scripted picks.
 #         add -ReleaseDir Releases\v4 to test a packaged release's Showdown_vN.u
 #         instead of building Classes (only the probe is compiled, against it).
+#         add -ExtraPackages <file.u,...> -ExtraMutators <Pkg.Class,...> to run
+#         alongside another mod, e.g. WSUT:
+#           -ExtraPackages G:\...\WSUTComp_V30.u -ExtraMutators WSUTComp_V30.MutUTComp
 param(
     [string]$Project = (Split-Path -Parent $PSScriptRoot),
     [string]$Work = (Join-Path $env:TEMP ('ShowdownTieTest-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [int]$Port = 18217,
     [int]$TimeoutSeconds = 420,
     [switch]$Manual,
-    [string]$ReleaseDir
+    [string]$ReleaseDir,
+    [string[]]$ExtraPackages = @(),
+    [string[]]$ExtraMutators = @()
 )
 $ErrorActionPreference = 'Stop'
 
@@ -79,12 +84,30 @@ foreach ($d in "$test\System", "$test\RedClient\System", "$test\BlueClient\Syste
     Copy-Item "$build\System\$core.u", "$build\System\ShowdownTieProbe.u" $d
     foreach ($ext in 'ucl', 'int') { if (Test-Path "$build\System\$core.$ext") { Copy-Item "$build\System\$core.$ext" $d } }
 }
+foreach ($d in "$test\System", "$test\RedClient\System", "$test\BlueClient\System") {
+    foreach ($pkg in $ExtraPackages) { Copy-Item $pkg $d }
+}
+if ($ExtraMutators.Count -gt 0) {
+    # A mod's warmup (WSUT: bEnableWarmup) holds the match until players ready up and
+    # resets every score meanwhile, which would hide Showdown's own scoring.
+    # The mod may have no section yet (it writes its defaults on first save), so add one.
+    $srv = "$test\System\ShowdownTest.ini"
+    $cfg = (Get-Content $srv) -replace '^bEnableWarmup=.*', 'bEnableWarmup=False'
+    foreach ($m in $ExtraMutators) {
+        if (!($cfg -contains "[$m]")) { $cfg += @('', "[$m]", 'bEnableWarmup=False') }
+    }
+    $cfg | Set-Content $srv
+}
 (Get-Content "$test\System\showdown.ini") -replace '^RoundTimeLimit=.*', 'RoundTimeLimit=60' | Set-Content "$test\System\showdown.ini"
 
 # --- Run ---------------------------------------------------------------------------
 $url = "DM-Rankin?game=ShowdownTieProbe.ShowdownTieGame?MinPlayers=0?NumBots=0"
-if ($Manual) { $url += '?TieManual=1' } else { $url += '?Mutator=ShowdownTieProbe.MutShowdownTie' }
-$server = Start-Process "$test\System\UCC.exe" -WorkingDirectory "$test\System" -PassThru -ArgumentList `
+$mutators = @($ExtraMutators)
+if ($Manual) { $url += '?TieManual=1' } else { $mutators = @('ShowdownTieProbe.MutShowdownTie') + $mutators }
+if ($mutators.Count -gt 0) { $url += '?Mutator=' + ($mutators -join ',') }
+# Console output is unbuffered, so it keeps a crash message the log file may lose.
+$server = Start-Process "$test\System\UCC.exe" -WorkingDirectory "$test\System" -PassThru `
+    -RedirectStandardOutput "$test\server-console.txt" -RedirectStandardError "$test\server-console-err.txt" -ArgumentList `
     "server `"$url`" -port=$Port -ini=ShowdownTest.ini -log=Tie-Server.log -lanplay -nosound -forcelogflush"
 Start-Sleep 6
 $clients = @()
