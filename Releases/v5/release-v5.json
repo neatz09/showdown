@@ -1,0 +1,191 @@
+{
+  "project": "Showdown",
+  "version": "5",
+  "releaseDate": "2026-12-18",
+  "gameClass": "Showdown_v5.ShowdownGame",
+  "packageFamilies": {
+    "showdown": "Showdown_v5"
+  },
+  "dependencies": [],
+  "defaultValueMigrations": [],
+  "configFiles": [
+    "showdown.ini"
+  ],
+  "files": [
+    {
+      "path": "Config/showdown.ini",
+      "bytes": 245,
+      "sha256": "bb859f20f50aa6727a82015dbb90453488644a8b14409e90b0f5d3c66d35511a"
+    },
+    {
+      "path": "Docs/AUDIT-20261017.md",
+      "bytes": 4439,
+      "sha256": "ea19b6324dbf828e86b4c1389aa364e61f6fbf7aa2ad289d7c1c5ea473e17a22"
+    },
+    {
+      "path": "Docs/CHANGELOG.md",
+      "bytes": 3991,
+      "sha256": "5b71330bd55f97807ee5870a4c6d4ce253e81fee6480b28e16cc4c0e5ac47183"
+    },
+    {
+      "path": "Docs/CHECKPOINT.md",
+      "bytes": 2564,
+      "sha256": "1010bd955e0640d94ba992213f4543d7e83c2f2da5515b0c5f9f36924e98b1fc"
+    },
+    {
+      "path": "Docs/PACKAGE-VALIDATION.md",
+      "bytes": 1796,
+      "sha256": "0dec9470268149f1df2f4ae3c60cbaa12322951b4b688c1112382f53a2ac4baf"
+    },
+    {
+      "path": "Docs/README.md",
+      "bytes": 1877,
+      "sha256": "322dce3cd18b2da5ab8da4c4661d86ec6b4fd8f6c358db161a50abf1538857d3"
+    },
+    {
+      "path": "Docs/RELIABILITY-20261017.md",
+      "bytes": 4958,
+      "sha256": "1525332391762e96699fa7f51cb6cf7f5e7c1b60f1c318785c83d3f5466dcc20"
+    },
+    {
+      "path": "Docs/VERSIONING.md",
+      "bytes": 3215,
+      "sha256": "f1bb0d4caa2fcb559e8550f12d980e4efaa564d959205eaf1672f63c1155023f"
+    },
+    {
+      "path": "Install-Showdown-v5.ps1",
+      "bytes": 10928,
+      "sha256": "8d9b0141e60196cc56589bb43fb65e3ad244cc36683682eea39855920cb8e27f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 961,
+      "sha256": "c0bbf370136b704e8d052e333b5521698a79c98de3f007410dcbf5a5c8378d9e"
+    },
+    {
+      "path": "Redirect/Showdown_v5.u.uz2",
+      "bytes": 74451,
+      "sha256": "42abde97351e0df75deca685f86f8794c3bede2cf5c5e5e1983d59f24401c936"
+    },
+    {
+      "path": "Source/make-v5.ini",
+      "bytes": 1615,
+      "sha256": "8929b352b3569892e1573018e7e6855cf769b6517555c4306fc60a96af532234"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownChatMessage.uc",
+      "bytes": 488,
+      "sha256": "616a54ceb709eacc698b38f48bc3149136e0c8bdb770d78d6b94b1dbf142981b"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownColorDeathMessage.uc",
+      "bytes": 1888,
+      "sha256": "1e95e74ec538976680cdba7550ded3e551b347e02240887cac29dd856b9ff7da"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownConfig.uc",
+      "bytes": 687,
+      "sha256": "5f0bd1f6cb6e95ca83b8a863349bcd40dbabcf8a90a825d70468dc8f32be54da"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownGame.uc",
+      "bytes": 57978,
+      "sha256": "8b0308ee0e31fe0b1ba4c700229cf6a33dd58a0b73360af069b87ec3a10b68e9"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownGameReplicationInfo.uc",
+      "bytes": 6130,
+      "sha256": "aa8a4548719edc3d8e10680388fc7177653ef5c7024610219939f60e77b9da1b"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownHUD.uc",
+      "bytes": 928,
+      "sha256": "a74531eeab4d9dabf8b42b52df8703cb4702f96b79fcc7c6dd608f1be54ca161"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownLastManMessage.uc",
+      "bytes": 777,
+      "sha256": "2fbd453e872f36fc288c2c4376a357f93ff7f0592140f189e6e802d2f0a0f78e"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownMutator.uc",
+      "bytes": 204,
+      "sha256": "ebaae122dcd03b829598d8d96946eeafaa3bf766b17195e0721d5a3050bdeded"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownOverflowStart.uc",
+      "bytes": 195,
+      "sha256": "36d8e5e20530b4d52668850507287a3910f76f6ff469c6b1b0da26290f1c5190"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownOverlay.uc",
+      "bytes": 38648,
+      "sha256": "5045e3d1a41fac9579a325c4127ee894559035fcb56c9178a624d5b034d78ec8"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownPlayerController.uc",
+      "bytes": 495,
+      "sha256": "801c9398b83b8e53960abbca7bcc81ecfe6bd1d442a1cc2ffd6c6e5a754a5779"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownPlayerLink.uc",
+      "bytes": 5374,
+      "sha256": "65f33e88bcdb43242366f991003fba60ccc89ab71893685d710f1210f59f2178"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownPlayerLoginMenu.uc",
+      "bytes": 181,
+      "sha256": "79b2e45b32338e06a26d62612d562d55948b22079cc7ebe6c8bb3c3452dd0602"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownRoundTimer.uc",
+      "bytes": 351,
+      "sha256": "66ca9e724583460e044a8a3937325eea84477e6468293fae57100306bc31aa36"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownScoreBoard.uc",
+      "bytes": 5575,
+      "sha256": "ed2809d8e9e9a1e14da844281c1c0692ca9dfb8025fe1cd00251d3737767f3ff"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownSpawnInteraction.uc",
+      "bytes": 1898,
+      "sha256": "1735d44620a39a5d9c11fbf3110c529078d8ff26ded3f329b412067219ccb808"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownSpawnPage.uc",
+      "bytes": 3744,
+      "sha256": "fbe1aefa2e365735be687acc012d2923aad003550554642bf3aaf859125df5aa"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownSpawnSafety.uc",
+      "bytes": 2742,
+      "sha256": "3a7774f195609d325acb61fbafd7724a25ec4813b7bbbd977956668f3a68c8a6"
+    },
+    {
+      "path": "Source/Showdown_v5/Classes/ShowdownTab_PlayerLoginControls.uc",
+      "bytes": 2280,
+      "sha256": "47514bde936388e87e5c1b68fce1ab4faff81c039d120e9e4be05d80c3279aa3"
+    },
+    {
+      "path": "System/Showdown_v5.int",
+      "bytes": 523,
+      "sha256": "36c2d84a4dc0181d643a15d28823c94bb2e81bd4fb5c9a0208b5088e79f808a0"
+    },
+    {
+      "path": "System/Showdown_v5.u",
+      "bytes": 226619,
+      "sha256": "395978a59b04a342dc5c50ca822db8929eb8f7b4544023fecdd35bc3bb9aec75"
+    },
+    {
+      "path": "System/Showdown_v5.ucl",
+      "bytes": 640,
+      "sha256": "752f8f5e8a285eef869a9b47062612f091f306837e1e9d9bdbe190fa0f755c66"
+    },
+    {
+      "path": "VERSION",
+      "bytes": 2,
+      "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06"
+    }
+  ]
+}

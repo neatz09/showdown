@@ -1,6 +1,6 @@
 # Showdown releases
 
-## Unreleased
+## Version 5 - 2026-12-18
 
 - Work alongside mods that install their own player controller and HUD, such as WSUT (UTComp), with no bridge package and no compile-time dependency on them:
   - Draft picks, the auto-assign notice and opening the draft screen move from `ShowdownPlayerController` to `ShowdownPlayerLink`, a small actor every human player gets on login.

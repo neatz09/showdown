@@ -1,6 +1,6 @@
 # Showdown
 
-Current release: **version 4**, `Releases/Showdown-v4.zip`. Game class: `Showdown_v4.ShowdownGame`. Settings remain in `showdown.ini`, active section `[Showdown_v4.ShowdownConfig]`. Use the included installer to preserve custom settings. See `VERSIONING.md` for the current build/install workflow and `PACKAGE-VALIDATION.md` for validation. The following version-1 notes are historical.
+Current release: **version 5**, `Releases/Showdown-v5.zip`. Game class: `Showdown_v5.ShowdownGame`. Settings remain in `showdown.ini`, active section `[Showdown_v5.ShowdownConfig]`. Use the included installer to preserve custom settings. See `VERSIONING.md` for the current build/install workflow and `PACKAGE-VALIDATION.md` for validation. The following version-1 notes are historical.
 
 ## Version 1 - 2026-10-17
 
