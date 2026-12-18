@@ -25,8 +25,51 @@ var byte WeaponTypes[64];
 var byte PowerupCount;
 var vector PowerupLocations[64];
 var byte PowerupTypes[64];
+// End-of-round summary: kills in order, then who was left standing.
+var int SummaryRound;           // round the summary describes (0 = none yet)
+var byte SummaryWinnerTeam;     // 0 red, 1 blue, 255 draw
+var byte SummaryKillCount;
+var string SummaryKiller[16];
+var string SummaryVictim[16];
+var string SummaryWeapon[16];
+var byte SummaryKillerTeam[16];
+var byte SummaryVictimTeam[16];
+var byte SurvivorCount;
+var string SurvivorName[16];
+var byte SurvivorTeam[16];
+var int SurvivorHealth[16];
+var int SurvivorArmor[16];
 var vector MapMin;
 var vector MapMax;
+
+function ClearRoundSummary()
+{
+    SummaryKillCount = 0;
+    SurvivorCount = 0;
+}
+
+function AddRoundKill(string Killer, byte KillerTeam, string Victim, byte VictimTeam, string Weapon)
+{
+    if (SummaryKillCount >= ArrayCount(SummaryKiller))
+        return;
+    SummaryKiller[SummaryKillCount] = Killer;
+    SummaryKillerTeam[SummaryKillCount] = KillerTeam;
+    SummaryVictim[SummaryKillCount] = Victim;
+    SummaryVictimTeam[SummaryKillCount] = VictimTeam;
+    SummaryWeapon[SummaryKillCount] = Weapon;
+    SummaryKillCount++;
+}
+
+function AddRoundSurvivor(string PlayerName, byte Team, int Health, int Armor)
+{
+    if (SurvivorCount >= ArrayCount(SurvivorName))
+        return;
+    SurvivorName[SurvivorCount] = PlayerName;
+    SurvivorTeam[SurvivorCount] = Team;
+    SurvivorHealth[SurvivorCount] = Health;
+    SurvivorArmor[SurvivorCount] = Armor;
+    SurvivorCount++;
+}
 
 function SetDraftPlayer(int Index, PlayerReplicationInfo Player)
 {
@@ -162,7 +205,10 @@ replication
         DraftPlayers, SuddenDeathHealthDamage,
         SuddenDeathArmorDamage, SpawnCount, SpawnLocations, SpawnTeams,
         SpawnStates, SpawnOwnerTeams, WeaponCount, WeaponLocations, WeaponTypes,
-        PowerupCount, PowerupLocations, PowerupTypes, MapMin, MapMax;
+        PowerupCount, PowerupLocations, PowerupTypes, MapMin, MapMax,
+        SummaryRound, SummaryWinnerTeam, SummaryKillCount, SummaryKiller, SummaryVictim,
+        SummaryWeapon, SummaryKillerTeam, SummaryVictimTeam, SurvivorCount, SurvivorName,
+        SurvivorTeam, SurvivorHealth, SurvivorArmor;
 }
 
 defaultproperties

@@ -3,9 +3,11 @@
 ## Unreleased
 
 - Draw a pointer on the spawn draft map; the engine showed none, so it was hard to tell which pin a click would take.
+- Add a RANDOM button to the draft map (bottom-right, shown on your turn) that picks a random open spawn.
+- Add an end-of-round summary between rounds: the result, every kill in order (killer, weapon, victim) and who was left standing with health and armor.
 - When the draft timer runs out, tell the player which spawn they were given ("TIME UP - AUTO-ASSIGNED SPAWN n - near ..."), on the draft screen or over the start of the round.
 - Remove unused code: the old spawn list box and scroll bar classes, the click-catcher button and unused screen-position helpers.
-- Add `Tests/run-tie-test.ps1` and the `Tests/ShowdownTieProbe` package: an in-game regression test (53 checks, including the auto-assign notice) for tie/draw resolution, disconnects and map picks. `-Manual` starts a two-client play session.
+- Add `Tests/run-tie-test.ps1` and the `Tests/ShowdownTieProbe` package: an in-game regression test (59 checks, including the auto-assign notice, RANDOM button and round summary) for tie/draw resolution, disconnects and map picks. `-Manual` starts a two-client play session.
 
 ## Version 3 - 2026-12-07
 

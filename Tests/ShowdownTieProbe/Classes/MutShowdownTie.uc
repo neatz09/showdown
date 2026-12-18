@@ -57,6 +57,11 @@ function bool Waited(float Seconds)
     return Level.TimeSeconds - StageTime >= Seconds;
 }
 
+function ShowdownGameReplicationInfo GRI(ShowdownGame G)
+{
+    return ShowdownGameReplicationInfo(G.GameReplicationInfo);
+}
+
 function Command(int Cmd)
 {
     if (Clients[0] != None) Clients[0].Command = Cmd;
@@ -122,6 +127,8 @@ function Timer()
     {
         Check(G.RoundState == 4, "same-frame trade (red first) ends the round (state=" $ G.RoundState $ ")");
         Check(int(G.Teams[0].Score) == ScoreRed && int(G.Teams[1].Score) == ScoreBlue, "same-frame trade awards no point (draw)");
+        Check(GRI(G).SummaryRound == 1 && GRI(G).SummaryWinnerTeam == 255 && GRI(G).SummaryKillCount == 2 && GRI(G).SurvivorCount == 0,
+            "draw summary: 2 kills, nobody standing (kills=" $ GRI(G).SummaryKillCount $ " survivors=" $ GRI(G).SurvivorCount $ ")");
         Command(2);
         NextStage(); return;
     }
@@ -176,6 +183,14 @@ function Timer()
     {
         Check(G.RoundState == 4 && int(G.Teams[1].Score) == ScoreBlue + 1 && int(G.Teams[0].Score) == ScoreRed,
             "single kill gives blue the round");
+        Check(GRI(G).SummaryRound == 3 && GRI(G).SummaryWinnerTeam == 1 && GRI(G).SummaryKillCount == 1
+            && GRI(G).SummaryKiller[0] == Players[1].PlayerReplicationInfo.PlayerName
+            && GRI(G).SummaryVictim[0] == Players[0].PlayerReplicationInfo.PlayerName
+            && GRI(G).SummaryWeapon[0] == "Rocket Launcher",
+            "win summary lists the kill (" $ GRI(G).SummaryKiller[0] @ "[" $ GRI(G).SummaryWeapon[0] $ "]" @ GRI(G).SummaryVictim[0] $ ")");
+        Check(GRI(G).SurvivorCount == 1 && GRI(G).SurvivorName[0] == Players[1].PlayerReplicationInfo.PlayerName
+            && GRI(G).SurvivorHealth[0] > 0, "win summary lists the survivor with health (" $ GRI(G).SurvivorHealth[0] $ " HP)");
+        Command(6);
         NextStage(); return;
     }
     if (Stage == 15)

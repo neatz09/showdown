@@ -131,7 +131,13 @@ simulated function Timer()
             return;
         }
         Report(HasClickInteraction(PC), "map click interaction is installed");
-        Report(Page.SubmitPickAt(X, Y) && Page.bPickPending, "map click on the pin submits the pick");
+        if (Command == 5)
+        {
+            Report(HUD.bRandomButtonShown && HUD.RandomButtonW > 0, "RANDOM button is shown on my turn");
+            Report(Page.SubmitRandomPick() && Page.bPickPending, "RANDOM button submits a pick");
+        }
+        else
+            Report(Page.SubmitPickAt(X, Y) && Page.bPickPending, "map click on the pin submits the pick");
         LastCommand = Command;
         Changed = 0;
         Step = 0;
@@ -148,6 +154,10 @@ simulated function Timer()
         }
         if (Level.TimeSeconds - Changed < 1.0)
             return;
+        if (Command == 6 && PC.PlayerReplicationInfo.Team != None && PC.PlayerReplicationInfo.Team.TeamIndex == 1)
+            Report(GRI.SummaryRound == 3 && GRI.SummaryWinnerTeam == 1 && GRI.SummaryKillCount == 1
+                && GRI.SurvivorCount == 1 && GRI.SurvivorName[0] == PC.PlayerReplicationInfo.PlayerName,
+                "round summary reaches the client (round=" $ GRI.SummaryRound $ " kills=" $ GRI.SummaryKillCount $ " survivors=" $ GRI.SurvivorCount $ ")");
         if (Command == 9)
             PC.ConsoleCommand("disconnect");
         else

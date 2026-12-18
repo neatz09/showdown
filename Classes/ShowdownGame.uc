@@ -359,10 +359,61 @@ function MarkRoundPlayerOut(Controller Player)
 
 function Killed(Controller Killer, Controller KilledController, Pawn KilledPawn, class<DamageType> DamageType)
 {
+    RecordRoundKill(Killer, KilledController, DamageType);
     Super.Killed(Killer, KilledController, KilledPawn, DamageType);
     MarkRoundPlayerOut(KilledController);
     BroadcastPlayerOut(KilledController);
     RequestRoundCheck();
+}
+
+function string RoundKillWeapon(Controller Killer, Controller Victim, class<DamageType> DamageType)
+{
+    local class<WeaponDamageType> WeaponDamage;
+
+    if ((RoundState == SHOWDOWN_SUDDEN_DEATH) && (Killer == None))
+        return "Sudden death";
+    if ((Killer == None) || (Killer == Victim))
+        return "Suicide";
+    WeaponDamage = class<WeaponDamageType>(DamageType);
+    if ((WeaponDamage != None) && (WeaponDamage.default.WeaponClass != None)
+        && (WeaponDamage.default.WeaponClass.default.ItemName != ""))
+        return WeaponDamage.default.WeaponClass.default.ItemName;
+    return "Killed";
+}
+
+function RecordRoundKill(Controller Killer, Controller Victim, class<DamageType> DamageType)
+{
+    local string KillerName;
+    local byte KillerTeam;
+
+    if ((ShowdownGRI == None) || !IsDraftPlayer(Victim)
+        || ((RoundState != SHOWDOWN_IN_PROGRESS) && (RoundState != SHOWDOWN_SUDDEN_DEATH)))
+        return;
+    KillerName = "";
+    KillerTeam = 255;
+    if ((Killer != None) && (Killer != Victim) && (Killer.PlayerReplicationInfo != None))
+    {
+        KillerName = Killer.PlayerReplicationInfo.PlayerName;
+        KillerTeam = GetControllerTeamIndex(Killer);
+    }
+    ShowdownGRI.AddRoundKill(KillerName, KillerTeam, Victim.PlayerReplicationInfo.PlayerName,
+        GetControllerTeamIndex(Victim), RoundKillWeapon(Killer, Victim, DamageType));
+}
+
+// Snapshot who is left standing and publish the summary for this round.
+function PublishRoundSummary(byte WinnerTeam)
+{
+    local Controller C;
+
+    if (ShowdownGRI == None)
+        return;
+    ShowdownGRI.SurvivorCount = 0;
+    for (C = Level.ControllerList; C != None; C = C.NextController)
+        if (IsLivingDraftPlayer(C) && (C.PlayerReplicationInfo != None))
+            ShowdownGRI.AddRoundSurvivor(C.PlayerReplicationInfo.PlayerName, GetControllerTeamIndex(C),
+                Max(0, C.Pawn.Health), int(C.Pawn.ShieldStrength));
+    ShowdownGRI.SummaryWinnerTeam = WinnerTeam;
+    ShowdownGRI.SummaryRound = RoundNumber;
 }
 
 // Deaths in one frame (splash trades, sudden-death drain) must be judged together,
@@ -408,6 +459,7 @@ function ResolveRoundCheck()
         RoundWinner = FindRoundWinner();
     if (RoundWinner != None)
     {
+        PublishRoundSummary(GetControllerTeamIndex(RoundWinner));
         AnnounceLastManStanding();
         BroadcastRoundResult(RoundWinner);
         AwardRoundPoint(RoundWinner);
@@ -419,6 +471,7 @@ function ResolveRoundCheck()
     {
         // Both sides wiped out together: a draw. No point, straight to the next round.
         bRoundWinnerScored = true;
+        PublishRoundSummary(255);
         BroadcastDrawResult();
         QueueNextRound();
         return;
@@ -1138,6 +1191,8 @@ function StartRound()
 
     bRoundContested = (CountLivingPlayersOnTeam(0) > 0) && (CountLivingPlayersOnTeam(1) > 0);
     bRoundCheckPending = false;
+    if (ShowdownGRI != None)
+        ShowdownGRI.ClearRoundSummary();
     ResetRoundPowerupSpawns();
     PublishSpawnState();
 }

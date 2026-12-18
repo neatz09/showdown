@@ -5,6 +5,9 @@ var transient float MapTop;
 var transient float MapWidth;
 var transient float MapHeight;
 var transient int HoveredSpawnIndex;
+// RANDOM button on the draft map (screen rect, set each frame it is drawn).
+var transient float RandomButtonX, RandomButtonY, RandomButtonW, RandomButtonH;
+var transient bool bRandomButtonShown, bRandomButtonHover;
 var transient bool bLoggedWeaponMarkerState;
 var transient byte LastLoggedWeaponCount;
 
@@ -93,6 +96,109 @@ simulated event PostRender(Canvas C)
         DrawSuddenDeath(C, GRI);
     if (!GRI.bSpawnDraftActive)
         DrawAutoSpawnNotice(C, GRI);
+    if (!GRI.bSpawnDraftActive && (GRI.ShowdownRoundState == 4)
+        && (GRI.SummaryRound > 0) && (GRI.SummaryRound == GRI.RoundNumber) && !bShowScoreBoard)
+        DrawRoundSummary(C, GRI);
+}
+
+simulated function color SummaryNameTint(Canvas C, byte Team)
+{
+    if (Team > 1)
+        return C.MakeColor(200, 204, 210, 255);
+    return TeamTint(C, Team);
+}
+
+// Between rounds: the result, every kill in order, and who was left standing.
+simulated function DrawRoundSummary(Canvas C, ShowdownGameReplicationInfo GRI)
+{
+    local color OldColor, Grey, White;
+    local byte OldStyle;
+    local font OldFont;
+    local float OldScaleX, OldScaleY;
+    local float PanelX, PanelY, PanelW, PanelH, LineH, TitleH, X, Y, W, H, WeaponW, Pad;
+    local int i;
+    local string Title, Stats;
+    local color TitleTint;
+
+    OldColor = C.DrawColor;
+    OldStyle = C.Style;
+    OldFont = C.Font;
+    OldScaleX = C.FontScaleX;
+    OldScaleY = C.FontScaleY;
+    C.Style = ERenderStyle.STY_Alpha;
+    Grey = C.MakeColor(170, 174, 182, 255);
+    White = C.MakeColor(255, 255, 255, 255);
+
+    C.Font = GetConsoleFont(C);
+    C.FontScaleX = FClamp(720.0 / C.SizeY, 1.0, 1.5);
+    C.FontScaleY = C.FontScaleX;
+    C.StrLen("Ag", W, LineH);
+    LineH += 4;
+    Pad = 14;
+    TitleH = LineH * 1.5 + 6;
+    PanelW = FMax(C.SizeX * 0.40, 420);
+    PanelH = TitleH + Pad * 1.5
+        + LineH * (2.5 + Max(1, GRI.SummaryKillCount) + Max(1, GRI.SurvivorCount));
+    PanelX = (C.SizeX - PanelW) * 0.5;
+    PanelY = C.SizeY * 0.17;
+    Panel(C, PanelX, PanelY, PanelW, PanelH, C.MakeColor(0, 0, 0, 185));
+
+    if (GRI.SummaryWinnerTeam == 0)
+        Title = "RED WINS ROUND " $ GRI.SummaryRound;
+    else if (GRI.SummaryWinnerTeam == 1)
+        Title = "BLUE WINS ROUND " $ GRI.SummaryRound;
+    else
+        Title = "ROUND " $ GRI.SummaryRound $ " - DRAW";
+    TitleTint = C.MakeColor(255, 214, 40, 255);
+    if (GRI.SummaryWinnerTeam <= 1)
+        TitleTint = TeamTint(C, GRI.SummaryWinnerTeam);
+    Panel(C, PanelX, PanelY, PanelW, TitleH, C.MakeColor(TitleTint.R / 4, TitleTint.G / 4, TitleTint.B / 4, 220));
+    C.StrLen(Title, W, H);
+    Label(C, Title, PanelX + (PanelW - W) * 0.5, PanelY + (TitleH - H) * 0.5, TitleTint);
+
+    X = PanelX + Pad;
+    Y = PanelY + TitleH + Pad * 0.5;
+    Label(C, "KILLS", X, Y, Grey);
+    Y += LineH;
+    if (GRI.SummaryKillCount == 0)
+    {
+        Label(C, "None", X + 10, Y, White);
+        Y += LineH;
+    }
+    for (i = 0; i < GRI.SummaryKillCount; i++)
+    {
+        W = 0;
+        if (GRI.SummaryKiller[i] != "")
+        {
+            Label(C, GRI.SummaryKiller[i], X + 10, Y, SummaryNameTint(C, GRI.SummaryKillerTeam[i]));
+            C.StrLen(GRI.SummaryKiller[i] $ "  ", W, H);
+        }
+        Label(C, "[" $ GRI.SummaryWeapon[i] $ "]", X + 10 + W, Y, Grey);
+        C.StrLen("[" $ GRI.SummaryWeapon[i] $ "]  ", WeaponW, H);
+        W += WeaponW;
+        Label(C, GRI.SummaryVictim[i], X + 10 + W, Y, SummaryNameTint(C, GRI.SummaryVictimTeam[i]));
+        Y += LineH;
+    }
+
+    Y += LineH * 0.5;
+    Label(C, "STILL STANDING", X, Y, Grey);
+    Y += LineH;
+    if (GRI.SurvivorCount == 0)
+        Label(C, "Nobody", X + 10, Y, White);
+    for (i = 0; i < GRI.SurvivorCount; i++)
+    {
+        Label(C, GRI.SurvivorName[i], X + 10, Y, SummaryNameTint(C, GRI.SurvivorTeam[i]));
+        Stats = GRI.SurvivorHealth[i] $ " HP   " $ GRI.SurvivorArmor[i] $ " ARMOR";
+        C.StrLen(Stats, W, H);
+        Label(C, Stats, PanelX + PanelW - Pad - W, Y, White);
+        Y += LineH;
+    }
+
+    C.DrawColor = OldColor;
+    C.Style = OldStyle;
+    C.Font = OldFont;
+    C.FontScaleX = OldScaleX;
+    C.FontScaleY = OldScaleY;
 }
 
 simulated function string AutoSpawnText(ShowdownGameReplicationInfo GRI, int SpawnIndex)
@@ -944,13 +1050,21 @@ simulated function DrawSpawnMap(Canvas C, ShowdownGameReplicationInfo GRI)
     HoveredSpawnIndex = -1;
     if ((GRI.ActivePicker != None) && (GRI.ActivePicker == PlayerOwner.PlayerReplicationInfo))
         HoveredSpawnIndex = FindSpawnAt(GRI, DraftMouseX, DraftMouseY);
+    bRandomButtonShown = (GRI.ActivePicker != None) && (GRI.ActivePicker == PlayerOwner.PlayerReplicationInfo);
+    bRandomButtonHover = bRandomButtonShown && IsOverRandomButton(DraftMouseX, DraftMouseY);
+    if (bRandomButtonHover)
+        HoveredSpawnIndex = -1;
     for (i = 0; i < SpawnScreenCount; i++)
         if (i != HoveredSpawnIndex)
             DrawSpawnPin(C, GRI, i, SpawnScreenX[i], SpawnScreenY[i]);
     if (HoveredSpawnIndex >= 0)
         DrawSpawnPin(C, GRI, HoveredSpawnIndex, SpawnScreenX[HoveredSpawnIndex], SpawnScreenY[HoveredSpawnIndex]);
+    if (bRandomButtonShown)
+        DrawRandomButton(C);
 
     Caption = DraftNotice;
+    if ((Caption == "") && bRandomButtonHover)
+        Caption = "PICK A RANDOM OPEN SPAWN";
     if ((Caption == "") && (HoveredSpawnIndex >= 0))
         Caption = "SPAWN " $ string(HoveredSpawnIndex + 1) $ "  -  " $ SpawnDescription(GRI, HoveredSpawnIndex);
     if (Caption != "")
@@ -968,6 +1082,53 @@ simulated function DrawSpawnMap(Canvas C, ShowdownGameReplicationInfo GRI)
     C.Font = OldFont;
     C.FontScaleX = OldScaleX;
     C.FontScaleY = OldScaleY;
+}
+
+// Bottom-right corner inside the map panel; the floor plan keeps a margin there.
+simulated function DrawRandomButton(Canvas C)
+{
+    local float TW, TH;
+    local color Fill, Edge;
+
+    C.StrLen("RANDOM", TW, TH);
+    RandomButtonW = TW + 28;
+    RandomButtonH = TH + 12;
+    RandomButtonX = MapLeft + MapWidth - RandomButtonW - 10;
+    RandomButtonY = MapTop + MapHeight - RandomButtonH - 10;
+    Fill = C.MakeColor(40, 44, 52, 220);
+    Edge = C.MakeColor(150, 156, 166, 255);
+    if (bRandomButtonHover)
+    {
+        Fill = C.MakeColor(70, 62, 20, 235);
+        Edge = C.MakeColor(255, 214, 40, 255);
+    }
+    Panel(C, RandomButtonX, RandomButtonY, RandomButtonW, RandomButtonH, Fill);
+    Outline(C, RandomButtonX, RandomButtonY, RandomButtonW, RandomButtonH, 2, Edge);
+    Label(C, "RANDOM", RandomButtonX + (RandomButtonW - TW) * 0.5, RandomButtonY + (RandomButtonH - TH) * 0.5, C.MakeColor(255, 255, 255, 255));
+}
+
+simulated function bool IsOverRandomButton(float PX, float PY)
+{
+    return (RandomButtonW > 0) && (PX >= RandomButtonX) && (PX <= RandomButtonX + RandomButtonW)
+        && (PY >= RandomButtonY) && (PY <= RandomButtonY + RandomButtonH);
+}
+
+// Any start this player may still take, chosen uniformly; -1 if none.
+simulated function int PickRandomSpawn(ShowdownGameReplicationInfo GRI)
+{
+    local int i, Seen, Choice;
+
+    Choice = -1;
+    if ((GRI == None) || (PlayerOwner == None))
+        return -1;
+    for (i = 0; i < GRI.SpawnCount; i++)
+        if (GRI.IsSpawnAvailable(i, PlayerOwner.PlayerReplicationInfo))
+        {
+            Seen++;
+            if (Rand(Seen) == 0)
+                Choice = i;
+        }
+    return Choice;
 }
 
 // The GUI controller does not show its pointer over the draft, so draw one at

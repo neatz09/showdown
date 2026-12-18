@@ -77,11 +77,27 @@ function bool SubmitPickAt(float X, float Y)
 
 // Pick the pin the player sees highlighted; fall back to a hit-test at the
 // cursor if the HUD has not drawn a hover this frame.
+function bool SubmitRandomPick()
+{
+    local ShowdownHUD HUD;
+    local int Index;
+
+    HUD = ShowdownHUD(PlayerOwner().myHUD);
+    if (HUD == None)
+        return false;
+    Index = HUD.PickRandomSpawn(ShowdownGameReplicationInfo(PlayerOwner().Level.GRI));
+    if (Index < 0)
+        return false;
+    return SubmitPick(Index);
+}
+
 function bool SubmitHoveredPick()
 {
     local ShowdownHUD HUD;
 
     HUD = ShowdownHUD(PlayerOwner().myHUD);
+    if (HUD != None && HUD.bRandomButtonShown && HUD.IsOverRandomButton(Controller.MouseX, Controller.MouseY))
+        return SubmitRandomPick();
     if (HUD != None && HUD.HoveredSpawnIndex >= 0)
         return SubmitPick(HUD.HoveredSpawnIndex);
     return SubmitPickAt(Controller.MouseX, Controller.MouseY);

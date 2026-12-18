@@ -5,7 +5,8 @@
 # mutator plays four scripted rounds:
 #   1. both players pick on the map, then trade kills in the same frame (red first): draw
 #   2. same-frame trade with blue dying first: draw
-#   3. a single kill: blue scores normally
+#   3. both pick with the RANDOM button; a single kill: blue scores normally and
+#      the round summary lists the kill and the survivor
 #   4. blue lets the pick timer run out (auto-assigned and told so), then
 #      disconnects mid-round: red scores promptly
 # and checks the floor plan, pins, hit-test and click path along the way.
