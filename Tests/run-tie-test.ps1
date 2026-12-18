@@ -6,7 +6,8 @@
 #   1. both players pick on the map, then trade kills in the same frame (red first): draw
 #   2. same-frame trade with blue dying first: draw
 #   3. a single kill: blue scores normally
-#   4. the last blue disconnects mid-round: red scores promptly
+#   4. blue lets the pick timer run out (auto-assigned and told so), then
+#      disconnects mid-round: red scores promptly
 # and checks the floor plan, pins, hit-test and click path along the way.
 #
 # Needs the local runtime copies that are kept out of git (see .gitignore):

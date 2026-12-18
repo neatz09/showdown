@@ -2,11 +2,29 @@ class ShowdownPlayerController extends xPlayer;
 
 var bool bLoggedSpawnMenuState;
 var bool bLoggedSpawnMenuEntry;
+// Set when the server picked our start because the draft timer ran out.
+var int AutoSpawnIndex;
+var float AutoSpawnTime;
 
 replication
 {
     reliable if (Role < ROLE_Authority)
         ServerSelectSpawn;
+    reliable if (Role == ROLE_Authority)
+        ClientSpawnAutoAssigned;
+}
+
+simulated function ClientSpawnAutoAssigned(int SpawnIndex)
+{
+    AutoSpawnIndex = SpawnIndex;
+    AutoSpawnTime = Level.TimeSeconds;
+    log("SHOWDOWNMENU auto-assigned index="$SpawnIndex);
+}
+
+// True for a few seconds after the server auto-assigned our start.
+simulated function bool HasRecentAutoSpawn()
+{
+    return (AutoSpawnIndex >= 0) && (Level.TimeSeconds - AutoSpawnTime < 5.0);
 }
 
 exec function ShowdownPick(int SpawnIndex)
@@ -132,4 +150,9 @@ event PlayerTick(float DeltaTime)
 {
     Super.PlayerTick(DeltaTime);
     UpdateShowdownMenu();
+}
+
+defaultproperties
+{
+    AutoSpawnIndex=-1
 }

@@ -76,6 +76,29 @@ simulated function Timer()
     GUI = GUIController(PC.Player.GUIController);
     Page = ShowdownSpawnPage(GUI.FindMenuByClass(class'ShowdownSpawnPage'));
 
+    // Command 7 for Blue: do not pick. The draft timer runs out, the server
+    // auto-assigns a start and must tell this client which one.
+    if (Command == 7 && LastCommand != 7 && PC.PlayerReplicationInfo.Team != None
+        && PC.PlayerReplicationInfo.Team.TeamIndex == 1)
+    {
+        if (PC.AutoSpawnIndex < 0)
+            return;
+        // Let the notice render for a moment, then capture it.
+        if (Step < 5)
+        {
+            Step++;
+            if (Step == 5)
+                PC.ConsoleCommand("shot");
+            return;
+        }
+        Step = 0;
+        Report(GRI.GetSpawnState(PC.AutoSpawnIndex) != 0 && GRI.GetSpawnOwnerTeam(PC.AutoSpawnIndex) == 1,
+            "timed-out pick is auto-assigned and the client is told (spawn " $ (PC.AutoSpawnIndex + 1) $ ")");
+        Report(InStr(HUD.AutoSpawnText(GRI, PC.AutoSpawnIndex), "AUTO-ASSIGNED") >= 0, "auto-assign notice text is built");
+        LastCommand = Command;
+        Done(Command);
+        return;
+    }
     // Command 1: when it is my turn, hover a pin, screenshot, click it.
     if ((Command == 1 || Command == 3 || Command == 5 || Command == 7) && LastCommand != Command)
     {

@@ -39,6 +39,8 @@ function bool DrawSelector(Canvas C)
     HUD.DraftNotice = "";
     if (bPickPending)
         HUD.DraftNotice = "SPAWN " $ string(PendingSpawnIndex + 1) $ " LOCKED IN - WAITING FOR SERVER";
+    else if (PC.HasRecentAutoSpawn())
+        HUD.DraftNotice = HUD.AutoSpawnText(GRI, PC.AutoSpawnIndex);
     HUD.DrawSpawnMap(C, GRI);
     return false;
 }

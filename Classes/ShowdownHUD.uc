@@ -91,6 +91,52 @@ simulated event PostRender(Canvas C)
 
     if (!GRI.bSpawnDraftActive && GRI.ShowdownRoundState == 3)
         DrawSuddenDeath(C, GRI);
+    if (!GRI.bSpawnDraftActive)
+        DrawAutoSpawnNotice(C, GRI);
+}
+
+simulated function string AutoSpawnText(ShowdownGameReplicationInfo GRI, int SpawnIndex)
+{
+    return "TIME UP - AUTO-ASSIGNED SPAWN " $ string(SpawnIndex + 1) $ "  -  " $ SpawnDescription(GRI, SpawnIndex);
+}
+
+// If the last pick of the draft was auto-assigned the draft screen closes at
+// once, so repeat the notice over the start of the round.
+simulated function DrawAutoSpawnNotice(Canvas C, ShowdownGameReplicationInfo GRI)
+{
+    local ShowdownPlayerController PC;
+    local color OldColor;
+    local byte OldStyle;
+    local font OldFont;
+    local float OldScaleX, OldScaleY, W, H, X, Y;
+    local string LabelText;
+
+    PC = ShowdownPlayerController(PlayerOwner);
+    if (PC == None || !PC.HasRecentAutoSpawn())
+        return;
+
+    OldColor = C.DrawColor;
+    OldStyle = C.Style;
+    OldFont = C.Font;
+    OldScaleX = C.FontScaleX;
+    OldScaleY = C.FontScaleY;
+
+    C.Style = ERenderStyle.STY_Alpha;
+    C.Font = GetConsoleFont(C);
+    C.FontScaleX = FClamp(720.0 / C.SizeY, 1.0, 1.5);
+    C.FontScaleY = C.FontScaleX;
+    LabelText = AutoSpawnText(GRI, PC.AutoSpawnIndex);
+    C.StrLen(LabelText, W, H);
+    X = (C.SizeX - W) * 0.5;
+    Y = C.SizeY * 0.22;
+    Panel(C, X - 12, Y - 6, W + 24, H + 12, C.MakeColor(0, 0, 0, 170));
+    Label(C, LabelText, X, Y, C.MakeColor(255, 214, 40, 255));
+
+    C.DrawColor = OldColor;
+    C.Style = OldStyle;
+    C.Font = OldFont;
+    C.FontScaleX = OldScaleX;
+    C.FontScaleY = OldScaleY;
 }
 
 simulated function bool GetShowdownMapPosition(ShowdownGameReplicationInfo GRI, vector WorldLocation, out float OutX, out float OutY)

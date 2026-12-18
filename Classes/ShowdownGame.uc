@@ -469,7 +469,7 @@ function ServerTimerTick()
         }
         else if (Level.TimeSeconds >= DraftEndTime)
         {
-            ClaimAndSpawn(DraftPlayers[DraftPlayerIndex], FindFallbackSpawn(DraftPlayers[DraftPlayerIndex]));
+            AutoAssignTimedOutPick(DraftPlayers[DraftPlayerIndex]);
         }
         if (RoundState == SHOWDOWN_DRAFTING)
             PublishSpawnState();
@@ -1071,6 +1071,19 @@ function ClaimAndSpawn(Controller Player, int SpawnIndex)
 
     DraftPlayerIndex++;
     BeginNextDraftTurn();
+}
+
+// The picker ran out of time: take the fallback start for them and say so,
+// otherwise they spawn somewhere they never chose with no explanation.
+function AutoAssignTimedOutPick(Controller Player)
+{
+    local int SpawnIndex;
+
+    SpawnIndex = FindFallbackSpawn(Player);
+    ClaimAndSpawn(Player, SpawnIndex);
+    if ((SpawnIndex >= 0) && (GetAssignedSpawnIndex(Player) == SpawnIndex)
+        && (ShowdownPlayerController(Player) != None))
+        ShowdownPlayerController(Player).ClientSpawnAutoAssigned(SpawnIndex);
 }
 
 function AssignFallbackSpawn(Controller Player)

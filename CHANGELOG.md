@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Draw a pointer on the spawn draft map; the engine showed none, so it was hard to tell which pin a click would take.
+- When the draft timer runs out, tell the player which spawn they were given ("TIME UP - AUTO-ASSIGNED SPAWN n - near ..."), on the draft screen or over the start of the round.
 - Remove unused code: the old spawn list box and scroll bar classes, the click-catcher button and unused screen-position helpers.
-- Add `Tests/run-tie-test.ps1` and the `Tests/ShowdownTieProbe` package: an in-game regression test (57 checks) for tie/draw resolution, disconnects and map picks. `-Manual` starts a two-client play session.
+- Add `Tests/run-tie-test.ps1` and the `Tests/ShowdownTieProbe` package: an in-game regression test (53 checks, including the auto-assign notice) for tie/draw resolution, disconnects and map picks. `-Manual` starts a two-client play session.
 
 ## Version 3 - 2026-12-07
 
