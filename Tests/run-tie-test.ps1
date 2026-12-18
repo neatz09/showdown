@@ -19,6 +19,9 @@
 #         add -Manual to start a two-client play session with no scripted picks.
 #         add -ReleaseDir Releases\v4 to test a packaged release's Showdown_vN.u
 #         instead of building Classes (only the probe is compiled, against it).
+#         add -KeepRuntime to keep the ~400 MB runtime copy after the run (it is
+#         deleted by default; logs and screenshots are kept in -Work).
+#         -Clean only deletes the runtime copy, e.g. after a -Manual session.
 #         add -ExtraPackages <file.u,...> -ExtraMutators <Pkg.Class,...> to run
 #         alongside another mod, e.g. WSUT:
 #           -ExtraPackages G:\...\WSUTComp_V30.u -ExtraMutators WSUTComp_V30.MutUTComp
@@ -30,7 +33,9 @@ param(
     [switch]$Manual,
     [string]$ReleaseDir,
     [string[]]$ExtraPackages = @(),
-    [string[]]$ExtraMutators = @()
+    [string[]]$ExtraMutators = @(),
+    [switch]$KeepRuntime,
+    [switch]$Clean
 )
 $ErrorActionPreference = 'Stop'
 
@@ -41,11 +46,29 @@ foreach ($p in @("$buildRuntime\System\UCC.exe", "$buildRuntime\make.ini", "$tes
     if (!(Test-Path $p)) { throw "Missing local runtime file: $p" }
 }
 if (Test-Path $Work) { throw "Work folder already exists: $Work" }
+New-Item -ItemType Directory $Work | Out-Null
+
+# UCC.exe and UT2004.exe always run from this one folder. Windows Firewall asks
+# about every new executable path, so a fresh copy per run would prompt each time;
+# here one "Allow" covers every run. Logs and screenshots are copied to $Work.
+$run = Join-Path $Project 'Tests\.runtime'
+$busy = Get-CimInstance Win32_Process -Filter "Name='UCC.exe' OR Name='UT2004.exe'" |
+    Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($run, [StringComparison]::OrdinalIgnoreCase) }
+if ($busy) { throw "A test is still running from $run (PIDs $($busy.ProcessId -join ', ')); close it first." }
+# Game processes can hold their files briefly after exiting, so retry the delete.
+function Remove-TestRuntime {
+    for ($i = 0; $i -lt 10 -and (Test-Path $run); $i++) {
+        try { Remove-Item $run -Recurse -Force -ErrorAction Stop } catch { Start-Sleep 1 }
+    }
+    if (Test-Path $run) { Write-Warning "Could not fully remove $run; the next run will retry." }
+}
+Remove-TestRuntime
+if ($Clean) { Remove-Item $Work -Recurse -Force; Write-Host "Removed $run"; return }
 
 # --- Build showdown + probe in an isolated copy of the build runtime --------------
 # $core is the game package under test: showdown (built from Classes) or a release's Showdown_vN.
 $core = 'showdown'
-$build = Join-Path $Work 'build'
+$build = Join-Path $run 'build'
 New-Item -ItemType Directory -Force "$build\showdown\Classes", "$build\ShowdownTieProbe\Classes" | Out-Null
 Copy-Item "$buildRuntime\System" "$build\System" -Recurse
 Get-ChildItem "$build\System" -Include 'showdown.u', 'showdown.ucl', 'Showdown_v*', 'ShowdownVersionProbe.*', 'ShowdownTieProbe.*', '*.log' -Recurse | Remove-Item -Force
@@ -66,12 +89,15 @@ try {
     $out = & .\UCC.exe make "-ini=$build\make.ini" -silent 2>&1 | Out-String
 } finally { Pop-Location }
 $out | Set-Content "$Work\build-output.txt"
-if ($out -notmatch 'Success - 0 error\(s\)') { throw "UCC build failed; see $Work\build-output.txt" }
+if ($out -notmatch 'Success - 0 error\(s\)') {
+    if (!$KeepRuntime) { Remove-TestRuntime }
+    throw "UCC build failed; see $Work\build-output.txt"
+}
 if ($out -notmatch ', 0 warning\(s\)') { Write-Warning 'UCC reported warnings; see build-output.txt' }
 Write-Host "Built ShowdownTieProbe.u against $core.u"
 
 # --- Fresh server and client runtimes -----------------------------------------------
-$test = Join-Path $Work 'test'
+$test = Join-Path $run 'test'
 Copy-Item "$testRuntime\System" "$test\System" -Recurse
 foreach ($c in 'RedClient', 'BlueClient') {
     New-Item -ItemType Directory -Force "$test\$c\ScreenShots" | Out-Null
@@ -117,7 +143,7 @@ foreach ($c in @(@('RedClient', 'ShowdownRed', 0), @('BlueClient', 'ShowdownBlue
     Start-Sleep 4
 }
 if ($Manual) {
-    Write-Host "Manual session running (server PID $($server.Id)). Close the windows when done. Logs: $test"
+    Write-Host "Manual session running (server PID $($server.Id)). Close the windows when done. Logs: $test (replaced by the next run)"
     return
 }
 
@@ -126,8 +152,18 @@ if (!$server.WaitForExit($TimeoutSeconds * 1000)) {
     Stop-Process -Id $server.Id -Force
     Write-Warning "Server did not finish within $TimeoutSeconds s"
 }
-foreach ($p in $clients) { if (!$p.HasExited) { Stop-Process -Id $p.Id -Force } }
+foreach ($p in $clients) { if (!$p.HasExited) { Stop-Process -Id $p.Id -Force; $p.WaitForExit(10000) | Out-Null } }
 
+# Keep this run's logs and screenshots; the runtime folder is replaced next run.
+foreach ($d in 'System', 'RedClient\System', 'BlueClient\System', 'RedClient\ScreenShots', 'BlueClient\ScreenShots') {
+    $dest = Join-Path "$Work\test" $d
+    New-Item -ItemType Directory -Force $dest | Out-Null
+    Get-ChildItem (Join-Path $test $d) -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Extension -in '.log', '.png', '.bmp' } | Copy-Item -Destination $dest
+}
+Copy-Item "$test\server-console*.txt" "$Work\test" -ErrorAction SilentlyContinue
+if (!$KeepRuntime) { Remove-TestRuntime }
+$test = "$Work\test"
 $log = "$test\System\Tie-Server.log"
 $lines = if (Test-Path $log) { Select-String -Path $log -Pattern 'SHOWDOWNTIE|ScriptWarning' | ForEach-Object { $_.Line } } else { @() }
 $lines | ForEach-Object { Write-Host $_ }

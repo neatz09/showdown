@@ -4,6 +4,9 @@ PackageVersioning_20261017/
 Review_20261017/
 Reliability_20261017/
 
+# Fixed folder the in-game test runs UCC/UT2004 from (one firewall entry)
+Tests/.runtime/
+
 # Local backups and archives
 Backup_*/
 Classes.7z
